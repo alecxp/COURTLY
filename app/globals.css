@@ -149,3 +149,17 @@
 .mobile-drawer-profile i{margin-left:auto;color:#ff963d;font-size:20px;font-style:normal}
 .mobile-drawer-logout{display:flex;align-items:center;gap:10px;padding:12px 13px;border:1px solid #34465d;border-radius:11px;background:#152337;color:#c5d0df;font:600 13px 'DM Sans';cursor:pointer}
 @media(min-width:901px){.mobile-menu-trigger,.mobile-drawer-layer{display:none!important}}
+
+/* Final mobile drawer overrides: eliminate legacy fixed bottom navigation */
+@media(max-width:900px){
+  .mobile-nav{display:none!important;visibility:hidden!important;pointer-events:none!important}
+  .content{padding-bottom:28px!important}
+  .mobile-menu-trigger{display:flex!important;position:fixed!important;top:max(12px,env(safe-area-inset-top))!important;left:12px!important;z-index:10001!important}
+  .mobile-drawer-layer{z-index:10000!important}
+  .mobile-drawer-scrim{z-index:0}
+  .mobile-drawer{z-index:1}
+}
+.nav-basketball-icon{width:18px;height:18px;display:inline-block;vertical-align:-4px;margin-right:5px;color:#ff963d;flex:none}
+.hero-ball svg,.team-icon svg{width:1em;height:1em;display:block}
+.hero-ball svg{width:74px;height:74px;color:#ff963d}
+.team-icon svg{width:28px;height:28px;color:#ff963d}
