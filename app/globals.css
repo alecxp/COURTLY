@@ -116,3 +116,36 @@
 .exit-button:hover,.mobile-nav button:hover{background:#24364d;border-color:#ff913e}
 .mobile-nav button{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:transparent;border:0;color:#a8b4c4;font-size:17px;padding:3px 0}
 .mobile-nav button small{font-size:9px;letter-spacing:.2px;white-space:nowrap}
+
+
+/* Mobile slide-out navigation */
+.mobile-nav{display:none!important}
+.mobile-menu-trigger{display:none}
+@media(max-width:900px){
+  .mobile-menu-trigger{position:fixed;z-index:61;top:14px;left:14px;width:44px;height:44px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;border:1px solid #34465d;border-radius:13px;background:#111c2b;color:#f2f5f9;box-shadow:0 8px 24px #0005;cursor:pointer}
+  .mobile-menu-trigger span{width:18px;height:2px;border-radius:2px;background:#ff963d;display:block}
+  .topbar{padding-left:66px}
+}
+.mobile-drawer-layer{position:fixed;inset:0;z-index:60}
+.mobile-drawer-scrim{position:absolute;inset:0;width:100%;height:100%;border:0;background:#020711b8;backdrop-filter:blur(3px)}
+.mobile-drawer{position:absolute;inset:0 auto 0 0;width:min(84vw,340px);height:100%;height:100dvh;overflow-y:auto;display:flex;flex-direction:column;padding:25px 18px 18px;background:linear-gradient(180deg,#101b2b,#09121f);border-right:1px solid #30445c;box-shadow:22px 0 60px #0008;animation:courtly-drawer-in .22s ease-out}
+@keyframes courtly-drawer-in{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+.mobile-drawer-head{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 24px}
+.mobile-drawer-head .brand{font:700 21px 'Space Grotesk';letter-spacing:2px}
+.mobile-drawer-head .brand-mark{width:36px;height:36px;border-radius:11px;font-size:19px}
+.mobile-drawer-close{width:36px;height:36px;border:1px solid #34465d;border-radius:10px;background:#1a293c;color:#dbe4ef;font-size:25px;line-height:1;cursor:pointer}
+.mobile-drawer-team{padding:15px 14px;margin-bottom:16px;border:1px solid #2b3d54;border-radius:14px;color:#e5ebf4;font-size:13px;font-weight:700;letter-spacing:.3px}
+.mobile-drawer-team span{display:block;color:#8e9db1;font-size:10px;font-weight:500;letter-spacing:1.2px;margin-top:5px}
+.mobile-drawer nav{display:grid;gap:5px}
+.mobile-drawer nav a{display:flex;align-items:center;gap:13px;padding:12px 13px;border-radius:11px;color:#aab7c8;font-size:14px;font-weight:600;transition:background .16s,color .16s}
+.mobile-drawer nav a.active,.mobile-drawer nav a:active{background:#203149;color:#fff;box-shadow:inset 2px 0 #ff8a32}
+.mobile-drawer-icon{width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;text-align:center;color:#8fa4bf;font-size:19px;line-height:1;flex:none}
+.mobile-drawer-icon svg{width:21px;height:21px;display:block}
+.mobile-drawer nav a.active .mobile-drawer-icon{color:#ff963d}
+.mobile-drawer-profile{display:flex;align-items:center;gap:12px;margin-top:auto;padding:18px 4px 14px;border-top:1px solid #2a394d;color:#f2f5f9}
+.mobile-drawer-avatar{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#263b55;color:#fff;font-size:13px}
+.mobile-drawer-profile b,.mobile-drawer-profile small{display:block}
+.mobile-drawer-profile small{margin-top:3px;color:#8e9db1;font-size:12px}
+.mobile-drawer-profile i{margin-left:auto;color:#ff963d;font-size:20px;font-style:normal}
+.mobile-drawer-logout{display:flex;align-items:center;gap:10px;padding:12px 13px;border:1px solid #34465d;border-radius:11px;background:#152337;color:#c5d0df;font:600 13px 'DM Sans';cursor:pointer}
+@media(min-width:901px){.mobile-menu-trigger,.mobile-drawer-layer{display:none!important}}
