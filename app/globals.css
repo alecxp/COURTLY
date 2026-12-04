@@ -163,3 +163,8 @@
 .hero-ball svg,.team-icon svg{width:1em;height:1em;display:block}
 .hero-ball svg{width:74px;height:74px;color:#ff963d}
 .team-icon svg{width:28px;height:28px;color:#ff963d}
+
+
+/* Dashboard icon orientation and sidebar basketball icon contrast */
+.hero-ball{transform:none!important;transform-origin:center center}
+.sidebar nav a .nav-basketball-icon{color:#fff!important}
