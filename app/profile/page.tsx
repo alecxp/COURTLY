@@ -8,6 +8,7 @@ export default function ProfilePage() {
   const [teamName, setTeamName] = useState('');
   const [role, setRole] = useState('Giocatore');
   const [teamRole, setTeamRole] = useState('');
+  const [jerseyNumber, setJerseyNumber] = useState('');
   const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(true);
   const [pushStatus, setPushStatus] = useState('Notifiche non ancora attivate.');
@@ -69,7 +70,8 @@ export default function ProfilePage() {
           const { data: sessionData } = await supabase.auth.getSession();
           const userId = sessionData.session?.user.id;
           if (!userId) return;
-          const { data: profile } = await supabase.from('profiles').select('nickname,team_id,role,playing_position').eq('id', userId).maybeSingle();
+          const { data: profile, error: profileError } = await supabase.from('profiles').select('nickname,team_id,role,playing_position,jersey_number').eq('id', userId).maybeSingle();
+          if (profileError) { setNotice(`Errore caricamento profilo: ${profileError.message}`); return; }
           if (profile) {
             if (profile.nickname) setNickname(profile.nickname);
             if (profile.team_id) {
@@ -81,6 +83,7 @@ export default function ProfilePage() {
               setTeamRole(profile.playing_position);
               localStorage.setItem('courtly_demo_team_role', profile.playing_position);
             }
+            setJerseyNumber(profile.jersey_number == null ? '' : String(profile.jersey_number));
           }
         })();
       }
@@ -96,19 +99,22 @@ export default function ProfilePage() {
     const cleanNickname = nickname.trim();
     const cleanTeam = teamName.trim();
     if (cleanNickname.length < 3) { setNotice('Il nickname deve contenere almeno 3 caratteri.'); return; }
+    const cleanJerseyNumber = jerseyNumber.trim() === '' ? null : Number(jerseyNumber);
+    if (cleanJerseyNumber !== null && (!Number.isInteger(cleanJerseyNumber) || cleanJerseyNumber < 0 || cleanJerseyNumber > 99)) { setNotice('Il numero di maglia deve essere compreso tra 0 e 99.'); return; }
     if (isSupabaseConfigured) {
       const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
       if (sessionError) { setNotice(sessionError.message); return; }
       const userId = sessionData.session?.user.id;
       if (!userId) { setNotice('Sessione non autenticata: accedi nuovamente per salvare il ruolo in campo nel database.'); return; }
-      const { data: savedProfile, error } = await supabase.from('profiles').update({ nickname: cleanNickname, playing_position: teamRole.trim() || null }).eq('id', userId).select('id,playing_position').maybeSingle();
+      const { data: savedProfile, error } = await supabase.from('profiles').update({ nickname: cleanNickname, playing_position: teamRole.trim() || null, jersey_number: cleanJerseyNumber }).eq('id', userId).select('id,playing_position,jersey_number').maybeSingle();
       if (error) { setNotice(`Errore salvataggio profilo: ${error.message}`); return; }
-      if (!savedProfile || savedProfile.playing_position !== (teamRole.trim() || null)) { setNotice('Il database non ha confermato il salvataggio del ruolo. Riprova.'); return; }
+      if (!savedProfile || savedProfile.playing_position !== (teamRole.trim() || null) || savedProfile.jersey_number !== cleanJerseyNumber) { setNotice('Il database non ha confermato il salvataggio di ruolo e numero. Riprova.'); return; }
     }
     try {
       localStorage.setItem('courtly_demo_nickname', cleanNickname);
       localStorage.setItem('courtly_demo_team_name', cleanTeam);
       localStorage.setItem('courtly_demo_team_role', teamRole.trim());
+      localStorage.setItem('courtly_demo_jersey_number', cleanJerseyNumber === null ? '' : String(cleanJerseyNumber));
       // Synchronize the profile's selected position into this device's demo roster.
       const rosterKey = 'courtly-team-demo-v1';
       const rosterRaw = localStorage.getItem(rosterKey);
@@ -134,7 +140,8 @@ export default function ProfilePage() {
     setNickname(cleanNickname);
     setTeamName(cleanTeam);
     setTeamRole(teamRole.trim());
-    setNotice(isSupabaseConfigured ? 'Profilo e ruolo in campo salvati nel database.' : 'Profilo aggiornato in questa demo locale.');
+    setJerseyNumber(cleanJerseyNumber === null ? '' : String(cleanJerseyNumber));
+    setNotice(isSupabaseConfigured ? 'Profilo, ruolo in campo e numero di maglia salvati nel tuo account.' : 'Profilo aggiornato solo su questo dispositivo: accedi per sincronizzarlo con il tuo account.');
   }
 
   if (loading) return <main className="auth-wrap"><p>Caricamento profilo…</p></main>;
@@ -151,7 +158,7 @@ export default function ProfilePage() {
       <label>Nickname<input value={nickname} onChange={e => setNickname(e.target.value)} minLength={3} maxLength={20} required /></label>
       <label>Squadra<input value={teamName} onChange={e => setTeamName(e.target.value)} maxLength={40} /></label>
       <label>Accesso<input value={role} readOnly /></label>
-      <section className="profile-position-card"><div className="profile-position-heading"><span className="profile-position-icon">🏀</span><div><strong>RUOLO IN CAMPO</strong><small>La tua posizione nella squadra</small></div></div><label className="profile-position-label">Seleziona la tua posizione<select className="profile-position-select" value={teamRole} onChange={e => setTeamRole(e.target.value)} required><option value="">Scegli una posizione</option><option>Playmaker</option><option>Guardia</option><option>Ala</option><option>Ala grande</option><option>Centro</option></select></label><p className="profile-position-note">La posizione viene salvata nel tuo profilo COURTLY e sincronizzata con il database della squadra.</p></section>
+      <section className="profile-position-card"><div className="profile-position-heading"><span className="profile-position-icon">🏀</span><div><strong>RUOLO IN CAMPO</strong><small>La tua posizione nella squadra</small></div></div><label className="profile-position-label">Seleziona la tua posizione<select className="profile-position-select" value={teamRole} onChange={e => setTeamRole(e.target.value)} required><option value="">Scegli una posizione</option><option>Playmaker</option><option>Guardia</option><option>Ala</option><option>Ala grande</option><option>Centro</option></select></label><label className="profile-position-label">Numero di maglia<input type="number" inputMode="numeric" min="0" max="99" step="1" placeholder="Es. 23" value={jerseyNumber} onChange={e => setJerseyNumber(e.target.value)} /></label><p className="profile-position-note">Ruolo e numero vengono salvati nel tuo profilo personale COURTLY, così restano associati al tuo account anche cambiando dispositivo.</p></section>
       <button className="btn-primary" type="submit">Salva profilo</button>
     </form>
     {notice && <div className="auth-message" role="status">{notice}</div>}
