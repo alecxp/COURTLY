@@ -28,7 +28,6 @@ export default function MobileNav() {
     document.body.style.overflow = 'hidden';
     return () => { window.removeEventListener('keydown',close); document.body.style.overflow = ''; };
   },[open]);
-  if (pathname === '/') return null;
   const exit = () => {
     ['courtly_demo_nickname','courtly_demo_team_name','courtly_demo_role','courtly_shared_team_id'].forEach(key => localStorage.removeItem(key));
     setOpen(false); router.push('/');
