@@ -6,6 +6,7 @@ type Training = { id: string; title: string; date: string; time?: string; locati
 type Game = { id: string; opponent: string; date: string; time?: string; venue?: string; homeAway?: 'home'|'away'; responses?: Record<string, string> };
 type Team = { name?: string; members?: { nickname: string; role: string }[] };
 type EventItem = { id: string; type: string; date: string; time: string; title: string; place: string; responseType: 'presence'|'availability'; value?: string; kind: 'training'|'game' };
+function BasketballMark({className=''}:{className?:string}) { return <svg className={className} viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="27" stroke="currentColor" strokeWidth="2.8"/><path d="M5.5 24.5c13 .8 24 9.2 29 22.8M58.5 24.5c-13 .8-24 9.2-29 22.8M32 5v54M5 32h54" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"/></svg>; }
 const responseLabels: Record<string, string> = { present: 'Ci sarò', absent: 'Non ci sarò', available: 'Disponibile', unavailable: 'Non disponibile' };
 const keys = { trainings: 'courtly-trainings-v1', games: 'courtly-games-v1', team: 'courtly-team-demo-v1' };
 const dayLabel = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString('it-IT',{weekday:'short',day:'2-digit'}).toUpperCase();
@@ -37,12 +38,12 @@ export default function Dashboard() {
     if(event.kind==='training')setTrainings(prev=>prev.map(t=>t.id===event.id?{...t,responses:{...(t.responses||{}),[nickname]:value}}:t));
     else setGames(prev=>prev.map(g=>g.id===event.id?{...g,responses:{...(g.responses||{}),[nickname]:value}}:g));
   };
-  const initials=nickname.trim().slice(0,2).toUpperCase()||'🏀';
+  const initials=nickname.trim().slice(0,2).toUpperCase()||'C';
   return <main className="shell"><aside className="sidebar"><div className="brand"><span className="brand-mark">C</span> COURTLY</div><div className="team-switch">{teamName} · Stagione 2026/27</div>
-    <nav><Link className="active" href="/dashboard">◈ Panoramica</Link><Link href="/trainings">▣ Allenamenti</Link><Link href="/teams">♟ Squadra & membri</Link><Link href="/coach">◉ Area coach</Link><Link href="/pro-basket">🏀 Pro Basket</Link><Link href="/games">🏀 Partite</Link><Link href="/calendar">▦ Calendario</Link><Link href="/notifications">♧ Notifiche</Link><Link href="/statistics">▥ Statistiche</Link><Link href="/prime-piume">🪶 Le Prime Piume</Link></nav>
+    <nav><Link className="active" href="/dashboard">◈ Panoramica</Link><Link href="/trainings">▣ Allenamenti</Link><Link href="/teams">♟ Squadra & membri</Link><Link href="/coach">◉ Area coach</Link><Link href="/pro-basket"><BasketballMark className="nav-basketball-icon"/> Pro Basket</Link><Link href="/games"><BasketballMark className="nav-basketball-icon"/> Partite</Link><Link href="/calendar">▦ Calendario</Link><Link href="/notifications">♧ Notifiche</Link><Link href="/statistics">▥ Statistiche</Link><Link href="/prime-piume">🪶 Le Prime Piume</Link></nav>
     <Link href="/profile" className="profile profile-link" aria-label="Apri il profilo personale" title="Apri profilo personale"><div className="avatar">{initials}</div><div><b>{nickname}</b><small>{role==='coach'?'Coach':'Giocatore'}</small></div><span className="profile-open-indicator" aria-hidden="true">↗</span></Link></aside>
     <section className="content"><header className="topbar"><span>Dashboard / {role==='coach'?'Coach':'Giocatore'}</span><div className="dashboard-top-actions"><Link href="/notifications" className="notification">♧ <b>Notifiche</b></Link><button type="button" className="exit-button" onClick={exit}>↪ Esci</button></div></header>
-      <div className="welcome"><div><p className="eyebrow">SPOGLIATOIO {teamName.toUpperCase()}</p><h1>Pronto a scendere<br/>in campo, {nickname}? <span>🏀</span></h1><p className="muted">La tua settimana, la tua squadra, tutto sotto controllo.</p></div><div className="hero-ball">🏀</div></div>
+      <div className="welcome"><div><p className="eyebrow">SPOGLIATOIO {teamName.toUpperCase()}</p><h1>Pronto a scendere<br/>in campo, {nickname}?</h1><p className="muted">La tua settimana, la tua squadra, tutto sotto controllo.</p></div><div className="hero-ball"><BasketballMark /></div></div>
       <div className="stats"><div className="stat"><small>Risposte date</small><strong>{answered}<span> / {events.length}</span></strong><div className="progress"><i style={{width:`${events.length?Math.min(100,answered/events.length*100):0}%`}}/></div><label>Appuntamenti reali salvati localmente</label></div><div className="stat"><small>Presenze / disponibilità</small><strong>{attendanceCount}</strong><label className="orange">Risposte su questo dispositivo</label></div><div className="stat"><small>Da rispondere</small><strong>{pending}<span> eventi</span></strong><label className={pending?'orange':''}>{pending?'Non dimenticare di rispondere':'Tutto aggiornato'}</label></div></div>
       <div className="section-heading"><h2>Prossimi appuntamenti</h2><Link href="/calendar">Vedi calendario →</Link></div>
       {!ready ? <p className="muted">Caricamento…</p> : events.length === 0 ? <div className="events empty-state"><p>Nessun allenamento o partita salvato.</p><Link href="/trainings">Vai agli allenamenti →</Link></div> : <div className="events">{events.map(e => {
@@ -57,6 +58,6 @@ export default function Dashboard() {
           </div>
         </article>;
       })}</div>}
-      <div className="section-heading"><h2>Il tuo spogliatoio</h2><Link href="/teams">Apri roster →</Link></div><div className="team-card"><div className="team-icon">🏀</div><div><h3>{teamName}</h3><p>Il tuo team · Stagione 2026/27</p></div><Link href="/teams">Squadra ↗</Link></div><footer>COURTLY <span>PLAY TOGETHER.</span></footer>
+      <div className="section-heading"><h2>Il tuo spogliatoio</h2><Link href="/teams">Apri roster →</Link></div><div className="team-card"><div className="team-icon"><BasketballMark /></div><div><h3>{teamName}</h3><p>Il tuo team · Stagione 2026/27</p></div><Link href="/teams">Squadra ↗</Link></div><footer>COURTLY <span>PLAY TOGETHER.</span></footer>
     </section></main>;
 }
