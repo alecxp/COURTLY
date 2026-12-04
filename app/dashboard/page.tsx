@@ -6,7 +6,7 @@ type Training = { id: string; title: string; date: string; time?: string; locati
 type Game = { id: string; opponent: string; date: string; time?: string; venue?: string; homeAway?: 'home'|'away'; responses?: Record<string, string> };
 type Team = { name?: string; members?: { nickname: string; role: string }[] };
 type EventItem = { id: string; type: string; date: string; time: string; title: string; place: string; responseType: 'presence'|'availability'; value?: string; kind: 'training'|'game' };
-function BasketballMark({className=''}:{className?:string}) { return <svg className={className} viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="27" stroke="currentColor" strokeWidth="2.8"/><path d="M5.5 24.5c13 .8 24 9.2 29 22.8M58.5 24.5c-13 .8-24 9.2-29 22.8M32 5v54M5 32h54" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"/></svg>; }
+function BasketballMark({className=''}:{className?:string}) { return <svg className={className} viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="27" stroke="currentColor" strokeWidth="2.8"/><path d="M32 5C19 17 19 47 32 59M32 5C45 17 45 47 32 59M5 32C17 19 47 19 59 32M5 32C17 45 47 45 59 32" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"/></svg>; }
 const responseLabels: Record<string, string> = { present: 'Ci sarò', absent: 'Non ci sarò', available: 'Disponibile', unavailable: 'Non disponibile' };
 const keys = { trainings: 'courtly-trainings-v1', games: 'courtly-games-v1', team: 'courtly-team-demo-v1' };
 const dayLabel = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString('it-IT',{weekday:'short',day:'2-digit'}).toUpperCase();
